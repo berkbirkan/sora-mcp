@@ -1,28 +1,28 @@
 # OpenAI Video MCP Server
 
-Model Context Protocol (MCP) sunucusu olarak çalışan, OpenAI Video API'si ile video üretimi yapan bir Python paketi. `pip` ile kurulabilir, `stdio` ve HTTP (remote) taşıyıcılarını destekler ve Docker imajı olarak dağıtılabilir.
+Python package that implements a Model Context Protocol (MCP) server for the OpenAI Video API. It can be installed via `pip`, supports both `stdio` and HTTP (remote) transports, and ships with a Docker image for container deployments.
 
-## Özellikler
+## Features
 
-- **PyPI paketi**: `pip install openai-video-mcp` komutu ile kurulabilir.
-- **Çoklu taşıma**: Hem model context tool'larıyla uyumlu `stdio`, hem de HTTP üzerinden uzak kullanım.
-- **Docker**: Hazır Dockerfile ile container tabanlı dağıtım.
-- **Esnek yapılandırma**: `.env` dosyası veya ortam değişkenleriyle ayarlanabilir; varsayılan model ve çıktı dizini dahil.
-- **Tek araç**: `generate_video` aracı metin istemlerini OpenAI Video API`ine iletir ve üretilen dosyaları yerel disk üzerinde saklar.
+- **PyPI package**: installable with `pip install openai-video-mcp`.
+- **Transport flexibility**: use `stdio` for native MCP clients or expose JSON-RPC over HTTP.
+- **Docker ready**: build a container with the included Dockerfile.
+- **Configurable defaults**: configure via `.env` or environment variables, including default model and output directory.
+- **Single purpose tool**: `generate_video` forwards prompts to the OpenAI Video API and stores the generated assets locally.
 
-## Gereksinimler
+## Requirements
 
-- Python 3.10 veya üzeri
-- Geçerli bir OpenAI API anahtarı (video üretimi yetkisi olan bir hesapla)
-- Internet bağlantısı (OpenAI API çağrıları için)
+- Python 3.10 or newer
+- Valid OpenAI API key with video-generation access
+- Internet connectivity for OpenAI API calls
 
-## Kurulum
+## Installation
 
 ```bash
 pip install openai-video-mcp
 ```
 
-Ya da kaynak kodundan:
+Or from source:
 
 ```bash
 git clone https://github.com/yourusername/openai-video-mcp.git
@@ -30,35 +30,35 @@ cd openai-video-mcp
 pip install .
 ```
 
-> Paket `python-dotenv`, `typer`, `fastapi`, `uvicorn` ve `openai` bağımlılıklarını otomatik olarak yükler.
+> The package automatically installs dependencies such as `python-dotenv`, `typer`, `fastapi`, `uvicorn`, and `openai`.
 
-## Yapılandırma
+## Configuration
 
-Sunucu aşağıdaki ortam değişkenlerini okur (isterseniz `.env` dosyasına da yazabilirsiniz):
+The server reads the following environment variables (they can live in a `.env` file):
 
-| Değişken | Açıklama | Zorunlu | Varsayılan |
-|----------|----------|---------|------------|
-| `OPENAI_API_KEY` | OpenAI API anahtarınız | Evet | Yok |
-| `OPENAI_BASE_URL` | Özel API uç noktası (örn. proxy) | Hayır | `https://api.openai.com/v1` |
-| `OPENAI_ORGANIZATION` | Organizasyon kimliği | Hayır | Yok |
-| `OPENAI_PROJECT` | Proje kimliği | Hayır | Yok |
-| `OPENAI_REQUEST_TIMEOUT` | API istek zaman aşımı (sn) | Hayır | `600` |
-| `OPENAI_VIDEO_OUTPUT_DIR` | Videoların kaydedileceği dizin | Hayır | `~/.cache/openai-video-mcp` |
-| `OPENAI_VIDEO_MODEL` | Varsayılan video modeli | Hayır | `gpt-4o-mini-video-preview` |
-| `OPENAI_VIDEO_POLL_INTERVAL` | Uzun süren işler için bekleme süresi | Hayır | `1.5` sn |
+| Variable | Description | Required | Default |
+|----------|-------------|----------|---------|
+| `OPENAI_API_KEY` | OpenAI API key | Yes | — |
+| `OPENAI_BASE_URL` | Custom API endpoint (e.g., proxy) | No | `https://api.openai.com/v1` |
+| `OPENAI_ORGANIZATION` | Organization identifier | No | — |
+| `OPENAI_PROJECT` | Project identifier | No | — |
+| `OPENAI_REQUEST_TIMEOUT` | API request timeout (seconds) | No | `600` |
+| `OPENAI_VIDEO_OUTPUT_DIR` | Directory where videos are written | No | `~/.cache/openai-video-mcp` |
+| `OPENAI_VIDEO_MODEL` | Default video model | No | `gpt-4o-mini-video-preview` |
+| `OPENAI_VIDEO_POLL_INTERVAL` | Poll interval for long-running jobs | No | `1.5` seconds |
 
-CLI üzerinden seçilen seçenekler, ortam değişkenleri ile gelen değerleri geçersiz kılar.
+CLI flags override values loaded from the environment.
 
-## Standart Giriş/Çıkış (stdio) Modu
+## Standard Input/Output (`stdio`) Mode
 
-MCP istemcileri varsayılan olarak `stdio` üzerinden haberleşir. Sunucuyu çalıştırmak için:
+MCP clients communicate over `stdio` by default. Start the server with:
 
 ```bash
 export OPENAI_API_KEY=sk-...
 openai-video-mcp stdio
 ```
 
-Bu komut, Model Context Protocol istemcileriyle LSP benzeri çerçeve (Content-Length başlıkları) üzerinden mesajlaşır. Örn. istemciden gelen `tools/list` isteği aşağıdaki gibi görünür:
+This command speaks the LSP-style framing (Content-Length headers). A sample `tools/list` request looks like:
 
 ```json
 {
@@ -69,20 +69,20 @@ Bu komut, Model Context Protocol istemcileriyle LSP benzeri çerçeve (Content-L
 }
 ```
 
-Karşılık olarak sunucu, `generate_video` aracının şemasını döndürür.
+The server responds with the schema for the `generate_video` tool.
 
-## Uzak (remote) HTTP Modu
+## Remote HTTP Mode
 
-Sunucuyu HTTP JSON-RPC uç noktası olarak yayınlayabilirsiniz:
+Expose the MCP server over JSON-RPC HTTP:
 
 ```bash
 export OPENAI_API_KEY=sk-...
 openai-video-mcp remote --host 0.0.0.0 --port 8000
 ```
 
-HTTP tarafında tek bir `POST /rpc` uç noktası vardır. Gövdeye JSON-RPC 2.0 uyumlu istek göndersiniz, cevap yine JSON olarak gelir.
+The HTTP service provides a single `POST /rpc` endpoint. Send JSON-RPC 2.0 requests and receive JSON responses.
 
-### Örnek İstek
+### Example Request
 
 ```bash
 curl -X POST http://localhost:8000/rpc \
@@ -94,7 +94,7 @@ curl -X POST http://localhost:8000/rpc \
         "params": {
           "name": "generate_video",
           "arguments": {
-            "prompt": "Dalgalar üzerinde süzülen neon renklerde bir şehir",
+            "prompt": "A neon city gliding over waves",
             "duration": 6,
             "size": "1280x720",
             "filename": "neon-city"
@@ -103,7 +103,7 @@ curl -X POST http://localhost:8000/rpc \
       }'
 ```
 
-Yanıt, üretilen video dosyalarının diskteki konumlarını `attachments` alanı üzerinden döndürür:
+The response includes attachment metadata pointing to files on disk:
 
 ```json
 {
@@ -129,34 +129,34 @@ Yanıt, üretilen video dosyalarının diskteki konumlarını `attachments` alan
 }
 ```
 
-## `generate_video` Aracı
+## `generate_video` Tool
 
-| Parametre | Tip | Açıklama |
-|-----------|-----|----------|
-| `prompt` | `string` (zorunlu) | Video için metinsel istem. |
-| `model` | `string` | Farklı bir OpenAI video modeli kullanmak için. |
-| `duration` | `number` | Klip süresi (sn). |
-| `size` | `string` | Çözünürlük (`1280x720` gibi). |
-| `format` | `string` | Çıktı kapsayıcı formatı (`mp4`, `webm` ...). |
-| `fps` | `integer` | FPS değeri (model destekliyorsa). |
-| `aspect_ratio` | `string` | Örn. `16:9` |
-| `seed` | `integer` | Deterministik üretim için tohum. |
-| `audio` | `object` | API'nin ses seçenekleriyle kullanmak için serbest biçimli yapı. |
-| `filename` | `string` | Kaydedilecek dosya adı gövdesi (uzantı otomatik). |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `prompt` | `string` (required) | Text prompt describing the video. |
+| `model` | `string` | Override the OpenAI video model. |
+| `duration` | `number` | Clip duration (seconds). |
+| `size` | `string` | Resolution (e.g., `1280x720`). |
+| `format` | `string` | Output container format (`mp4`, `webm`, ...). |
+| `fps` | `integer` | Frames per second, when supported. |
+| `aspect_ratio` | `string` | e.g., `16:9`. |
+| `seed` | `integer` | Seed for deterministic generations. |
+| `audio` | `object` | Free-form structure forwarded to the API. |
+| `filename` | `string` | Filename stem for saving output (extension inferred). |
 
-Sunucu, OpenAI SDK'sının döndürdüğü veriye göre dosyayı ya base64'ten çözer ya da `files.content` uç noktasından indirir ve yapılandırdığınız klasöre yazar.
+The server either decodes base64 payloads or downloads from `files.content`, then writes the result to the configured directory.
 
-> **Not:** OpenAI Video API henüz hızlı gelişim aşamasındadır. SDK veya API şemasındaki değişikliklerde bu paketin de güncellenmesi gerekebilir.
+> **Note:** The OpenAI Video API is evolving quickly. Keep an eye on upstream changes in the SDK or API schema.
 
-## Docker Kullanımı
+## Docker Usage
 
-Önceden hazırlanmış Dockerfile ile imaj oluşturabilirsiniz:
+Build the image with the provided Dockerfile:
 
 ```bash
 docker build -t openai-video-mcp .
 ```
 
-Çalıştırmak için:
+Run the container:
 
 ```bash
 docker run --rm \
@@ -166,9 +166,9 @@ docker run --rm \
   remote --host 0.0.0.0 --port 8000 --output-dir /outputs
 ```
 
-Bu örnekte üretilen videolar yerel `outputs/` klasörünüze bind-mount edilir.
+In this example, generated videos are bind-mounted to the local `outputs/` directory.
 
-## Geliştirme
+## Development
 
 ```bash
 python3 -m venv .venv
@@ -176,19 +176,19 @@ source .venv/bin/activate
 pip install -e .[dev]
 ```
 
-Kod stili ve kalite kontrolü için önerilen komutlar:
+Suggested quality checks:
 
 ```bash
 ruff check openai_video_mcp
 pytest
 ```
 
-> Bu repo temel kurulum dosyalarını sağlar; ekstra geliştirme araçlarını requirements olarak eklemek isteyebilirsiniz.
+> The repository contains core setup files; feel free to add extra tooling as needed.
 
-## Sürümleme ve Yayın
+## Versioning and Release
 
-- Sürüm numarasını `pyproject.toml` içinde güncelleyin.
-- PyPI'ye gönderim için:
+- Update the version number in `pyproject.toml`.
+- Publish to PyPI:
 
   ```bash
   rm -rf dist/
@@ -196,8 +196,8 @@ pytest
   python -m twine upload dist/*
   ```
 
-- GitHub yayınlaması için `README.md`, `LICENSE`, `Dockerfile` ve paket kodu yeterlidir. Sürüm notlarını GitHub Releases bölümünde paylaşmanız önerilir.
+- For GitHub releases, include `README.md`, `LICENSE`, `Dockerfile`, and the package code. Share release notes via GitHub Releases.
 
-## Lisans
+## License
 
-Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+This project is distributed under the [MIT License](LICENSE).
