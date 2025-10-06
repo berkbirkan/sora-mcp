@@ -168,6 +168,51 @@ docker run --rm \
 
 In this example, generated videos are bind-mounted to the local `outputs/` directory.
 
+## IDE Integration
+
+### Claude Desktop
+
+1. Install the package (`pip install openai-video-mcp`) and verify the CLI with `openai-video-mcp --help`.
+2. Create or edit the Claude configuration file (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows: `%APPDATA%\Claude\claude_desktop_config.json`).
+3. Add an MCP server entry similar to:
+   ```json
+   {
+     "mcpServers": {
+       "openai-video": {
+         "command": "openai-video-mcp",
+         "args": ["stdio"],
+         "env": {
+           "OPENAI_API_KEY": "sk-...",
+           "OPENAI_VIDEO_OUTPUT_DIR": "/Users/you/.cache/openai-video-mcp"
+         }
+       }
+     }
+   }
+   ```
+4. Restart Claude Desktop. The `openai-video` tool will appear in the tools sidebar once the server initializes successfully.
+
+> Use the `env` block to pass sensitive credentials instead of hard-coding them into the configuration file.
+
+### Cursor
+
+1. Install the package in the environment Cursor will launch (global Python or virtualenv).
+2. Open Cursor → `Settings` → `MCP Servers` (or run the command `Cursor: Edit MCP Servers` from the command palette).
+3. Add a new server configuration:
+   ```json
+   {
+     "name": "openai-video",
+     "command": "openai-video-mcp",
+     "args": ["stdio"],
+     "env": {
+       "OPENAI_API_KEY": "sk-...",
+       "OPENAI_VIDEO_OUTPUT_DIR": "/Users/you/.cache/openai-video-mcp"
+     }
+   }
+   ```
+4. Save the configuration and relaunch Cursor. The agent panel should list the `openai-video` MCP tool, and invoking it will surface the `generate_video` command.
+
+> If you prefer to run the HTTP transport instead, change the command to `openai-video-mcp` with arguments `["remote", "--host", "127.0.0.1", "--port", "8000"]` and point the IDE to `http://127.0.0.1:8000/rpc`.
+
 ## Development
 
 ```bash
