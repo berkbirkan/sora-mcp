@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openai-video-mcp"
+version = "0.1.0"
+description = "Model Context Protocol server for generating videos with the OpenAI Video API."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  { name = "Berk Birkan" }
+]
+dependencies = [
+  "openai>=1.44.0",
+  "typer>=0.12.3",
+  "pydantic>=2.7.0",
+  "fastapi>=0.111.0",
+  "uvicorn[standard]>=0.30.0",
+  "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2.0",
+  "ruff>=0.5.0",
+  "build>=1.2.1",
+  "twine>=5.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/openai-video-mcp"
+Repository = "https://github.com/yourusername/openai-video-mcp"
+Documentation = "https://github.com/yourusername/openai-video-mcp#readme"
+
+[project.scripts]
+openai-video-mcp = "openai_video_mcp.cli:app"
+
+[tool.hatch.build]
+include = [
+  "/openai_video_mcp",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+  "/Dockerfile",
+]
